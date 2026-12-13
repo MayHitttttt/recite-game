@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>背诵闯关王</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(135deg,#eef4ff,#f8fbff);color:#2c3e50;min-height:100vh;padding:16px}
+.wrap{max-width:920px;margin:0 auto}
+header{background:linear-gradient(135deg,#4a90d9,#5aabf0);color:#fff;padding:22px;border-radius:16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;box-shadow:0 6px 18px rgba(74,144,217,.25)}
+header h1{font-size:22px}
+.stats{display:flex;gap:12px;flex-wrap:wrap;font-size:14px}
+.stat{background:rgba(255,255,255,.18);padding:6px 12px;border-radius:20px}
+.card{background:#fff;border-radius:14px;padding:18px;margin-bottom:14px;box-shadow:0 3px 12px rgba(0,0,0,.06)}
+h2{font-size:17px;margin-bottom:12px;color:#3a6ea5;border-left:4px solid #4a90d9;padding-left:10px}
+textarea,input[type=text]{width:100%;padding:12px;border:1.5px solid #dce6f2;border-radius:10px;font-size:15px;font-family:inherit;background:#fafcff}
+textarea{min-height:100px;resize:vertical}
+textarea:focus,input:focus{outline:none;border-color:#4a90d9}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+button{padding:11px 18px;border:none;border-radius:10px;font-size:15px;cursor:pointer;font-weight:600;transition:.2s;font-family:inherit}
+button:disabled{opacity:.45;cursor:not-allowed}
+.btn-main{background:#4a90d9;color:#fff;flex:1}
+.btn-main:hover:not(:disabled){background:#3a7bc8}
+.btn-green{background:#e8f7ee;color:#27ae60}
+.btn-red{background:#fdecea;color:#e74c3c}
+.btn-orange{background:#fff4e5;color:#e67e22}
+.btn-purple{background:#f1ecff;color:#7048e8}
+.btn-gray{background:#eef2f7;color:#666}
+button:hover:not(:disabled){filter:brightness(.96)}
+.modes{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.mode{flex:1;min-width:150px;border:2px solid #e1eaf5;border-radius:12px;padding:14px;text-align:center;cursor:pointer;transition:.2s}
+.mode:hover{border-color:#4a90d9}
+.mode.on{border-color:#4a90d9;background:#eef5ff}
+.mode .t{font-weight:700;font-size:15px}
+.mode .d{font-size:12px;color:#888;margin-top:4px}
+.progress{height:8px;background:#e8eef6;border-radius:4px;overflow:hidden;margin:8px 0}
+.progress .bar{height:100%;background:linear-gradient(90deg,#4a90d9,#5aabf0);transition:.3s}
+.q-num{font-size:13px;color:#888;margin-bottom:6px}
+.q-text{font-size:21px;font-weight:600;line-height:2;padding:16px;background:#f5f9ff;border-radius:10px;margin-bottom:10px;text-align:center;word-break:break-all}
+.blank{display:inline-block;min-width:64px;border-bottom:3px solid #4a90d9;color:#4a90d9;font-weight:800;margin:0 3px;background:#eaf2ff;border-radius:4px;letter-spacing:2px}
+.result-ok{color:#27ae60;font-weight:700}
+.result-no{color:#e74c3c;font-weight:700}
+.tag{font-size:11px;background:#eef5ff;color:#4a90d9;padding:3px 8px;border-radius:10px;margin-left:6px}
+.list-item{padding:11px;border-bottom:1px solid #f0f4f9;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.list-item:last-child{border:none}
+.small{font-size:13px;color:#888}
+.badge{background:linear-gradient(135deg,#f0a500,#f7c948);color:#fff;padding:8px 14px;border-radius:20px;font-size:13px;font-weight:700;display:inline-block;margin:4px}
+.empty{text-align:center;color:#aaa;padding:26px;font-size:14px}
+.hidden{display:none}
+.center{text-align:center}
+.big-score{font-size:48px;font-weight:800;margin:10px 0}
+.float-btn{position:fixed;right:18px;bottom:18px;background:#4a90d9;color:#fff;width:54px;height:54px;border-radius:50%;font-size:24px;box-shadow:0 4px 14px rgba(74,144,217,.4);z-index:99}
+.tip{font-size:13px;color:#666;background:#f0f7ff;padding:10px;border-radius:8px;margin-top:10px;line-height:1.6}
+.warn{background:#fff7e6;border:1px solid #ffd591;color:#ad6800;padding:10px;border-radius:8px;font-size:13px;margin-top:10px;line-height:1.6}
+#markArea{min-height:120px;padding:14px;border:1.5px dashed #b8d4f0;border-radius:10px;background:#fcfeff;font-size:19px;line-height:2.1;white-space:pre-wrap;word-break:break-all;user-select:text;-webkit-user-select:text;cursor:text}
+#markArea mark{background:#d6ebff;color:#1f5fa8;border-radius:4px;padding:1px 2px;font-weight:700}
+.mark-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.mark-count{font-size:13px;color:#4a90d9;font-weight:700;margin-top:8px}
+#errBar{display:none;position:fixed;top:0;left:0;right:0;background:#e74c3c;color:#fff;padding:10px 14px;font-size:13px;z-index:999;line-height:1.5}
+.mic{background:#f1ecff;color:#7048e8;border:2px solid #d0c0ff;padding:12px 20px;border-radius:12px;font-weight:700;cursor:pointer;font-family:inherit;font-size:15px}
+.mic.live{background:#7048e8;color:#fff;animation:pulse 1.1s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(112,72,232,.5)}50%{box-shadow:0 0 0 12px rgba(112,72,232,0)}}
+.readbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#f6fbff;border:1px solid #d8eaff;border-radius:10px;padding:10px;margin-bottom:10px}
+.spk{font-size:12px;color:#888}
+/* ===== 朗读台 ===== */
+#readerPage{background:#fff;border-radius:16px;padding:20px;box-shadow:0 6px 20px rgba(0,0,0,.08)}
+.rd-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;padding-bottom:12px;border-bottom:2px solid #eef4ff}
+.rd-title{font-size:19px;font-weight:800;color:#3a6ea5}
+.rd-body{max-height:52vh;overflow-y:auto;padding-right:6px}
+.sline{font-size:22px;line-height:2;padding:10px 14px;border-radius:10px;cursor:pointer;transition:.15s;display:flex;gap:10px;align-items:flex-start;border:2px solid transparent}
+.sline:hover{background:#f3f8ff}
+.sline.cur{background:#eaf2ff;border-color:#4a90d9}
+.sline.read{color:#9aa8b8}
+.sline .idx{min-width:26px;height:26px;background:#e8eef6;color:#7a8ba0;border-radius:50%;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:6px}
+.sline.cur .idx{background:#4a90d9;color:#fff}
+.sline .txt{flex:1;word-break:break-all}
+.rd-ctrl{margin-top:14px;padding-top:14px;border-top:2px solid #eef4ff}
+.rd-btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.iconbtn{background:#eef5ff;color:#3a6ea5;border:1.5px solid #d3e2f5;padding:9px 14px;border-radius:10px;font-weight:700;cursor:pointer;font-family:inherit;font-size:14px}
+.iconbtn.on{background:#4a90d9;color:#fff;border-color:#4a90d9}
+.rd-slider{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.rd-slider label{font-size:13px;color:#888;min-width:42px}
+input[type=range]{flex:1;accent-color:#4a90d9;height:6px}
+.rd-time{font-size:13px;color:#666;min-width:78px;text-align:right;font-variant-numeric:tabular-nums}
+.rd-speeds{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.spd{padding:6px 11px;border-radius:8px;background:#eef2f7;color:#666;font-size:13px;font-weight:700;cursor:pointer;border:none;font-family:inherit}
+.spd.on{background:#7048e8;color:#fff}
+@media(max-width:500px){.mode{min-width:100%}header h1{font-size:18px}.q-text{font-size:17px}#markArea{font-size:17px}.sline{font-size:18px}.rd-body{max-height:46vh}}
+</style>
+</head>
+<body>
+<div id="errBar"></div>
+<div class="wrap">
+  <header>
+    <h1>🎯 背诵闯关王</h1>
+    <div class="stats">
+      <span class="stat">🔥 连续打卡 <b id="streak">0</b> 天</span>
+      <span class="stat">🏆 已通关 <b id="cleared">0</b></span>
+      <span class="stat">📝 错词 <b id="wrongCount">0</b></span>
+    </div>
+  </header>
+
+  <div class="card" id="homePage">
+    <h2>① 导入背诵内容（可无限新增关卡）</h2>
+    <textarea id="contentInput" placeholder="粘贴课文 / 古诗 / 单词，每行一句或用标点分隔。&#10;例：床前明月光，疑是地上霜。"></textarea>
+    <div class="row">
+      <input type="text" id="titleInput" placeholder="关卡名（如：静夜思），留空自动命名">
+      <button class="btn-main" onclick="safeCall(addLevelFromInput)">➕ 直接加入关卡</button>
+    </div>
+    <div class="warn">
+      🖱️ <b>自定义挖空（划词法）</b>：点“载入到划词区”→ 在划词区<b>选中想挖的词</b>→ 松手自动标记 → 点“用划词结果加入关卡”。背诵时这些词会被<b>蓝色下划线</b>遮住。
+    </div>
+    <div class="row">
+      <button class="btn-orange" onclick="safeCall(loadToMark)">📋 载入到划词区</button>
+    </div>
+    <div id="markWrap" class="hidden" style="margin-top:12px">
+      <div id="markArea" contenteditable="true"></div>
+      <div class="mark-count" id="markCount">已标记 0 处</div>
+      <div class="mark-tools">
+        <button class="btn-gray" onclick="safeCall(undoMark)">↩️ 撤销上一个标记</button>
+        <button class="btn-gray" onclick="safeCall(clearMarks)">🧹 清除所有标记</button>
+        <button class="btn-green" onclick="safeCall(applyMarkLevel)">✅ 用划词结果加入关卡</button>
+      </div>
+    </div>
+    <div class="tip">💡 关卡、错词、打卡自动存在本机，关掉网页再打开仍在。</div>
+  </div>
+
+  <div class="card" id="levelPage">
+    <h2>② 我的关卡（随时新增，无需重开网页）</h2>
+    <div id="levelList"></div>
+  </div>
+
+  <!-- ===== 朗读台 ===== -->
+  <div class="card hidden" id="readerPage">
+    <div class="rd-top">
+      <div>
+        <div class="rd-title" id="rdTitle">朗读台</div>
+        <div class="small" id="rdInfo"></div>
+      </div>
+      <button class="btn-gray" onclick="safeCall(closeReader)">✕ 关闭朗读台</button>
+    </div>
+    <div class="rd-body" id="rdBody"></div>
+    <div class="rd-ctrl">
+      <div class="rd-btns">
+        <button class="iconbtn" id="rdPlay" onclick="safeCall(rdToggle)">▶️ 播放</button>
+        <button class="iconbtn" onclick="safeCall(rdPrev)">⏮ 上一句</button>
+        <button class="iconbtn" onclick="safeCall(rdNext)">下一句 ⏭</button>
+        <button class="iconbtn" onclick="safeCall(rdStop)">⏹ 停止</button>
+        <span class="spk" id="rdVoice"></span>
+      </div>
+      <div class="rd-slider">
+        <label>进度</label>
+        <input type="range" id="rdSeek" min="0" max="0" value="0" oninput="safeCall(rdSeekTo)">
+        <span class="rd-time" id="rdTime">0 / 0</span>
+      </div>
+      <div class="rd-slider">
+        <label>语速</label>
+        <input type="range" id="rdRate" min="0.5" max="1.6" step="0.05" value="0.85" oninput="safeCall(rdRateChange)">
+        <span class="rd-time" id="rdRateVal">0.85x</span>
+      </div>
+      <div class="rd-speeds">
+        <span class="small" style="min-width:42px">预设</span>
+        <button class="spd" onclick="safeCall(function(){rdSetRate(0.6)})">0.6 慢</button>
+        <button class="spd on" onclick="safeCall(function(){rdSetRate(0.85)})">0.85 跟读</button>
+        <button class="spd" onclick="safeCall(function(){rdSetRate(1.0)})">1.0 正常</button>
+        <button class="spd" onclick="safeCall(function(){rdSetRate(1.25)})">1.25 快</button>
+        <button class="spd" onclick="safeCall(function(){rdSetRate(1.5)})">1.5 极快</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card hidden" id="modePage">
+    <h2>③ 选择闯关模式 <span class="tag" id="modeLevelName"></span></h2>
+    <div class="modes">
+      <div class="mode on" data-mode="blank" onclick="safeCall(function(){pickMode('blank')})">
+        <div class="t">⬛ 挖空模式</div><div class="d">自定义/随机挖空，只填空缺</div>
+      </div>
+      <div class="mode" data-mode="type" onclick="safeCall(function(){pickMode('type')})">
+        <div class="t">⌨️ 打字默写</div><div class="d">键盘逐句输入</div>
+      </div>
+      <div class="mode" data-mode="voice" onclick="safeCall(function(){pickMode('voice')})">
+        <div class="t">🎤 语音背诵</div><div class="d">开口背，语音识别判分</div>
+      </div>
+    </div>
+    <div class="warn" id="blankTip">
+      ⚡ <b>挖空模式答题提醒</b>：蓝色下划线处就是要填的词，<b>用空格或逗号来区别下划线之间的内容</b>。
+    </div>
+    <div class="warn hidden" id="voiceTip" style="background:#f1ecff;border-color:#d0c0ff;color:#5b3cc4">
+      🎤 <b>语音背诵</b>：点麦克风后开口背诵整句，识别完成后自动判分。需要 Chrome/Edge 且<b>保持联网</b>，首次会请求麦克风权限。
+    </div>
+    <div class="row">
+      <button class="btn-gray" onclick="safeCall(function(){go('levelPage')})">← 返回关卡</button>
+      <button class="btn-main" onclick="safeCall(beginPlay)">开始闯关 →</button>
+    </div>
+  </div>
+
+  <div class="card hidden" id="playPage">
+    <div class="q-num" id="qNum"></div>
+    <div class="progress"><div class="bar" id="pBar"></div></div>
+    <div class="readbar">
+      <button class="btn-purple" onclick="safeCall(readCurrent)">🔊 朗读本句</button>
+      <button class="btn-gray" onclick="safeCall(openReader)">📖 打开朗读台</button>
+      <button class="btn-gray" onclick="safeCall(stopRead)">⏹ 停止</button>
+      <span class="spk" id="spkInfo"></span>
+    </div>
+    <div class="q-text" id="qText"></div>
+    <textarea id="answerInput" placeholder="请输入下划线处的答案" style="min-height:70px"></textarea>
+    <div id="answerHelp" class="tip hidden"></div>
+    <div class="row">
+      <button class="btn-gray" onclick="safeCall(quitPlay)">退出</button>
+      <button class="mic hidden" id="micBtn" onclick="safeCall(toggleMic)">🎤 点击开始背诵</button>
+      <button class="btn-main hidden" id="submitBtn" onclick="safeCall(submitAnswer)">提交 / 下一句</button>
+      <button class="btn-main hidden" id="skipBtn" onclick="safeCall(nextQuestion)">下一句 →</button>
+    </div>
+  </div>
+
+  <div class="card hidden" id="resultPage">
+    <h2>🎉 闯关结果</h2>
+    <div class="center">
+      <div class="big-score" id="scoreNum">0%</div>
+      <div id="scoreMsg"></div>
+    </div>
+    <div id="wrongList"></div>
+    <div class="row">
+      <button class="btn-orange" onclick="safeCall(reviewWrong)">📝 只背错词</button>
+      <button class="btn-green" onclick="safeCall(function(){go('levelPage')})">✅ 完成</button>
+    </div>
+  </div>
+
+  <div class="card" id="wrongPage">
+    <h2>📕 错词本 · 间隔复习</h2>
+    <div class="small" style="margin-bottom:8px">按“遗忘曲线”提醒：错词会在 1天/2天/4天 后重新出现</div>
+    <div id="wrongListAll"></div>
+  </div>
+
+  <div class="card">
+    <h2>🏅 徽章墙</h2>
+    <div id="badges"></div>
+  </div>
+</div>
+
+<button class="float-btn" onclick="safeCall(showWrongAll)" title="错词本">📕</button>
+
+<script>
+/* ===== 全局错误捕获 ===== */
+function showErr(msg){ var b=document.getElementById('errBar'); b.style.display='block'; b.textContent='⚠️ 脚本错误：'+msg; }
+window.onerror=function(m,s,l,c,e){ showErr(m+'（第'+l+'行）'); return false; };
+function safeCall(fn){ try{ fn(); }catch(e){ console.error(e); showErr(e.message); } }
+
+/* ========== 语音能力 ========== */
+var synth = window.speechSynthesis || null;
+var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+var zhVoice=null, voiceOK=!!SR;
+function pickVoice(){
+  if(!synth) return;
+  var vs=synth.getVoices()||[];
+  zhVoice = vs.filter(function(v){ return /zh-CN|zh_CN|Chinese/i.test(v.lang+' '+v.name); })[0] || vs[0] || null;
+  var t=zhVoice?('音色：'+zhVoice.name):'未检测到系统语音包';
+  var a=$('spkInfo'); if(a) a.textContent=t;
+  var b=$('rdVoice'); if(b) b.textContent=t;
+}
+if(synth) synth.onvoiceschanged=pickVoice;
+
+/* ========== 数据层 ========== */
+var DB={
+  levels:JSON.parse(localStorage.getItem('levels')||'[]'),
+  wrong:JSON.parse(localStorage.getItem('wrong')||'[]'),
+  streak:JSON.parse(localStorage.getItem('streak')||'{"days":0,"last":""}'),
+  cleared:JSON.parse(localStorage.getItem('cleared')||'0')
+};
+function save(){
+  localStorage.setItem('levels',JSON.stringify(DB.levels));
+  localStorage.setItem('wrong',JSON.stringify(DB.wrong));
+  localStorage.setItem('streak',JSON.stringify(DB.streak));
+  localStorage.setItem('cleared',JSON.stringify(DB.cleared));
+}
+function today(){ return new Date().toISOString().slice(0,10); }
+function checkStreak(){
+  var t=today(); if(DB.streak.last===t) return;
+  if(DB.streak.last){ var d=(new Date(t)-new Date(DB.streak.last))/864e5; DB.streak.days=d===1?DB.streak.days+1:1; }
+  else DB.streak.days=1;
+  DB.streak.last=t; save();
+}
+checkStreak();
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];}); }
+var ALLPAGES=['homePage','levelPage','readerPage','modePage','playPage','resultPage'];
+function go(id){ ALLPAGES.forEach(function(p){ $(p).classList.toggle('hidden', p!==id); }); window.scrollTo(0,0); }
+function norm(s){ return s.replace(/\s|，|,|、|。|！|？|!|\?/g,''); }
+function nextDate(d){ var x=new Date(); x.setDate(x.getDate()+d); return x.toISOString().slice(0,10); }
+function splitLines(txt){
+  return txt.split(/[\n。！？!?；;]+/).map(function(s){ return s.replace(/[，,、\s]+$/,'').trim(); }).filter(function(s){ return s.length>1; });
+}
+function similar(a,b){
+  a=norm(a); b=norm(b); if(!a||!b) return 0;
+  var m=[],i,j;
+  for(i=0;i<=a.length;i++){ m[i]=[i]; for(j=1;j<=b.length;j++) m[i][j]=0; }
+  for(j=1;j<=b.length;j++) m[0][j]=j;
+  for(i=1;i<=a.length;i++) for(j=1;j<=b.length;j++)
+    m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  return 1-m[a.length][b.length]/Math.max(a.length,b.length);
+}
+
+/* ========== 基础朗读 ========== */
+function speak(text,rate){
+  if(!synth){ alert('当前浏览器不支持语音朗读，请用 Chrome / Edge 打开'); return; }
+  synth.cancel();
+  var u=new SpeechSynthesisUtterance(text);
+  u.lang='zh-CN'; u.rate=rate||0.85; u.pitch=1; u.volume=1;
+  if(zhVoice) u.voice=zhVoice;
+  synth.speak(u);
+}
+function readCurrent(){ speak(DB.levels[cur].lines[queue[qi]].replace(/\|/g,''),0.8); }
+function readAllLevel(){ var lv=DB.levels[cur]; speak(lv.lines.map(function(l){return l.replace(/\|/g,'');}).join('。'),0.9); }
+function stopRead(){ if(synth) synth.cancel(); rdPlaying=false; syncRdBtns(); }
+function speakLevel(i){ var lv=DB.levels[i]; speak(lv.lines.map(function(l){return l.replace(/\|/g,'');}).join('。'),0.9); }
+
+/* ========== 朗读台 ========== */
+var rdLines=[], rdIdx=0, rdRate=0.85, rdPlaying=false, rdLevelIdx=-1, rdFrom='';
+function openReader(){
+  var lv=DB.levels[cur];
+  rdLevelIdx=cur;
+  rdLines=lv.lines.map(function(l){return l.replace(/\|/g,'');});
+  rdTitle=lv.title; rdFrom='play';
+  renderReader(); go('readerPage');
+}
+function openReaderFromLevel(i){
+  rdLevelIdx=i;
+  rdLines=DB.levels[i].lines.map(function(l){return l.replace(/\|/g,'');});
+  rdTitle=DB.levels[i].title; rdFrom='level';
+  renderReader(); go('readerPage');
+}
+var rdTitle='';
+function renderReader(){
+  $('rdTitle').textContent='📖 '+rdTitle;
+  $('rdInfo').textContent='共 '+rdLines.length+' 句 · 点击任意一句即可从那里开始朗读';
+  $('rdBody').innerHTML=rdLines.map(function(l,i){
+    return '<div class="sline" id="sl'+i+'" onclick="safeCall(function(){rdJump('+i+')})">'+
+           '<div class="idx">'+(i+1)+'</div><div class="txt">'+esc(l)+'</div></div>';
+  }).join('');
+  var s=$('rdSeek'); s.max=rdLines.length-1; s.value=0;
+  $('rdRate').value=rdRate; $('rdRateVal').textContent=rdRate.toFixed(2)+'x';
+  Array.prototype.forEach.call(document.querySelectorAll('.spd'),function(b){
+    b.classList.toggle('on', Math.abs(parseFloat(b.textContent)-rdRate)<0.01);
+  });
+  rdIdx=0; rdPlaying=false; syncRdBtns(); updateRdPos(0);
+  var b=$('rdVoice'); if(b) b.textContent=zhVoice?('音色：'+zhVoice.name):'';
+}
+function updateRdPos(i){
+  rdIdx=i;
+  Array.prototype.forEach.call(document.querySelectorAll('.sline'),function(el,k){
+    el.classList.toggle('cur', k===i);
+    el.classList.toggle('read', k<i);
+  });
+  var el=$('sl'+i); if(el&&el.scrollIntoView) el.scrollIntoView({behavior:'smooth',block:'center'});
+  $('rdSeek').value=i;
+  $('rdTime').textContent=(i+1)+' / '+rdLines.length;
+}
+function speakIdx(i){
+  if(!synth){ alert('当前浏览器不支持语音朗读'); return; }
+  if(i<0||i>=rdLines.length) return;
+  synth.cancel();
+  updateRdPos(i);
+  var u=new SpeechSynthesisUtterance(rdLines[i]);
+  u.lang='zh-CN'; u.rate=rdRate; u.pitch=1; u.volume=1;
+  if(zhVoice) u.voice=zhVoice;
+  u.onend=function(){
+    if(!rdPlaying) return;
+    if(i+1<rdLines.length) speakIdx(i+1);
+    else { rdPlaying=false; syncRdBtns(); }
+  };
+  synth.speak(u);
+}
+function rdJump(i){ rdPlaying=true; syncRdBtns(); speakIdx(i); }
+function rdToggle(){
+  if(rdPlaying){ rdPlaying=false; if(synth) synth.pause(); syncRdBtns(); return; }
+  if(!rdLines.length) return;
+  rdPlaying=true; syncRdBtns(); speakIdx(rdIdx);
+}
+function rdStop(){ rdPlaying=false; if(synth) synth.cancel(); if(rdLines.length) updateRdPos(rdIdx); syncRdBtns(); }
+function rdPrev(){ rdPlaying=true; syncRdBtns(); speakIdx(Math.max(0,rdIdx-1)); }
+function rdNext(){ rdPlaying=true; syncRdBtns(); speakIdx(Math.min(rdLines.length-1,rdIdx+1)); }
+function rdSeekTo(){ var v=parseInt($('rdSeek').value,10); if(isNaN(v)) return; $('rdTime').textContent=(v+1)+' / '+rdLines.length; if(rdPlaying||synth) speakIdx(v); else updateRdPos(v); }
+function rdRateChange(){ rdRate=parseFloat($('rdRate').value)||0.85; $('rdRateVal').textContent=rdRate.toFixed(2)+'x';
+  Array.prototype.forEach.call(document.querySelectorAll('.spd'),function(b){ b.classList.toggle('on', Math.abs(parseFloat(b.textContent)-rdRate)<0.01); });
+  if(rdPlaying&&rdLines.length) speakIdx(rdIdx);
+}
+function rdSetRate(r){ rdRate=r; $('rdRate').value=r; $('rdRateVal').textContent=r.toFixed(2)+'x';
+  Array.prototype.forEach.call(document.querySelectorAll('.spd'),function(b){ b.classList.toggle('on', Math.abs(parseFloat(b.textContent)-r)<0.01); });
+  if(rdPlaying&&rdLines.length) speakIdx(rdIdx);
+}
+function syncRdBtns(){ var b=$('rdPlay'); if(b) b.textContent=rdPlaying?'⏸ 暂停':'▶️ 播放'; }
+function closeReader(){ rdPlaying=false; if(synth) synth.cancel(); if(rdFrom==='play') go('playPage'); else go('levelPage'); }
+
+/* ========== 语音识别 ========== */
+var recog=null, recording=false, voiceText='';
+function buildRecog(){ if(!SR) return null; var r=new SR(); r.lang='zh-CN'; r.interimResults=true; r.continuous=true; r.maxAlternatives=3; return r; }
+function toggleMic(){
+  if(!voiceOK){ alert('当前浏览器不支持语音识别。\n请用 Chrome 或 Edge 打开，并保持联网。\n（Safari / Firefox 暂不支持）'); return; }
+  if(recording){ stopMic(); return; }
+  recog=buildRecog(); if(!recog) return;
+  voiceText=''; var finalBuf='';
+  recog.onstart=function(){ recording=true; $('micBtn').textContent='🔴 正在聆听…点击结束'; $('micBtn').classList.add('live'); $('skipBtn').classList.remove('hidden'); };
+  recog.onresult=function(e){
+    var interim='';
+    for(var i=e.resultIndex;i<e.results.length;i++){
+      if(e.results[i].isFinal) finalBuf+=e.results[i][0].transcript; else interim+=e.results[i][0].transcript;
+    }
+    voiceText=finalBuf+interim;
+    $('answerInput').value=voiceText;
+    $('answerInput').placeholder='识别中：'+voiceText.slice(-24);
+  };
+  recog.onerror=function(e){
+    if(e.error==='not-allowed'||e.error==='service-not-allowed') alert('麦克风权限被拒绝。请在浏览器地址栏的权限设置里允许麦克风。');
+    else if(e.error==='no-speech') alert('没有听到声音，请靠近麦克风再试一次。');
+    else if(e.error==='network') alert('语音识别需要联网，请检查网络连接。');
+    else alert('语音识别出错：'+e.error);
+  };
+  recog.onend=function(){ recording=false; var b=$('micBtn'); b.textContent='🎤 重新背诵'; b.classList.remove('live'); if(voiceText.trim()) $('submitBtn').classList.remove('hidden'); };
+  try{ recog.start(); }catch(e){}
+}
+function stopMic(){ if(recog&&recording){ try{ recog.stop(); }catch(e){} } }
+
+/* ========== 划词标记 ========== */
+var markHistory=[];
+function loadToMark(){
+  var raw=$('contentInput').value;
+  if(!raw.trim()){ alert('请先粘贴内容'); return; }
+  $('markWrap').classList.remove('hidden');
+  $('markArea').innerHTML=esc(raw).replace(/\|([^|]+)\|/g,function(_,w){ return '<mark>'+w+'</mark>'; });
+  markHistory=[]; updateMarkCount();
+  $('markArea').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function updateMarkCount(){ $('markCount').textContent='已标记 '+$('markArea').querySelectorAll('mark').length+' 处'; }
+function wrapSelection(){
+  var sel=window.getSelection(); if(!sel.rangeCount) return;
+  var range=sel.getRangeAt(0), area=$('markArea');
+  if(!area.contains(range.commonAncestorContainer)) return;
+  if(!sel.toString().trim()) return;
+  var node=range.commonAncestorContainer;
+  var pm=node.nodeType===1?node.closest('mark'):(node.parentElement?node.parentElement.closest('mark'):null);
+  if(pm){ unwrapMark(pm); sel.removeAllRanges(); return; }
+  var mark=document.createElement('mark');
+  try{ range.surroundContents(mark); }catch(e){ var f=range.extractContents(); mark.appendChild(f); range.insertNode(mark); }
+  markHistory.push(mark); sel.removeAllRanges(); updateMarkCount();
+}
+function unwrapMark(m){ var p=m.parentNode; while(m.firstChild) p.insertBefore(m.firstChild,m); p.removeChild(m); p.normalize(); updateMarkCount(); }
+function undoMark(){ var l=markHistory.pop(); if(!l){ alert('没有可撤销的标记'); return; } if(l.parentNode) unwrapMark(l); }
+function clearMarks(){ Array.prototype.forEach.call($('markArea').querySelectorAll('mark'),function(m){ unwrapMark(m); }); markHistory=[]; updateMarkCount(); }
+function serializeMarks(){
+  var out='';
+  function walk(n){
+    if(n.nodeType===3){ out+=n.textContent; return; }
+    if(n.nodeType===1){
+      if(n.tagName==='MARK'){ out+='|'+n.textContent+'|'; return; }
+      if(n.tagName==='BR'){ out+='\n'; return; }
+      Array.prototype.forEach.call(n.childNodes,walk);
+    }
+  }
+  walk($('markArea')); return out;
+}
+function applyMarkLevel(){
+  var marked=serializeMarks().trim();
+  if(!marked){ alert('划词区为空'); return; }
+  var rawLines=splitLines(marked);
+  if(rawLines.length<1){ alert('内容太短'); return; }
+  DB.levels.push({title:'划词·'+(DB.levels.length+1),lines:rawLines,cleared:false,custom:true});
+  save(); $('markWrap').classList.add('hidden'); $('contentInput').value=''; $('titleInput').value='';
+  render(); openLevel(DB.levels.length-1);
+}
+function addLevelFromInput(){
+  var c=$('contentInput').value.trim();
+  var t=$('titleInput').value.trim()||('第'+(DB.levels.length+1)+'关');
+  if(!c){ alert('请先粘贴内容'); return; }
+  var hasMark=c.indexOf('|')>=0;
+  var lines=hasMark?splitLines(c):splitLines(c.replace(/\|/g,''));
+  if(lines.length<1){ alert('内容太短'); return; }
+  DB.levels.push({title:t,lines:lines,cleared:false,custom:hasMark});
+  save(); $('contentInput').value=''; $('titleInput').value='';
+  render(); openLevel(DB.levels.length-1);
+}
+document.addEventListener('DOMContentLoaded',function(){
+  var a=$('markArea');
+  a.addEventListener('mouseup',function(){ setTimeout(wrapSelection,10); });
+  a.addEventListener('touchend',function(){ setTimeout(wrapSelection,200); });
+  pickVoice(); seedIfEmpty();
+});
+
+/* ========== 示例关卡 ========== */
+function seedIfEmpty(){
+  if(DB.levels.length>0) return;
+  DB.levels=[
+    {title:'静夜思（示例）',lines:['床前|明月|光','疑是|地上|霜','举头|望|明月','低头|思|故乡'],cleared:false,custom:true},
+    {title:'春晓（示例）',lines:['春眠不觉晓','处处闻啼鸟','夜来风雨声','花落知多少'],cleared:false,custom:false},
+    {title:'英语词组（示例）',lines:['in the long run','make up one\'s mind','on the other hand','take part in'],cleared:false,custom:false}
+  ];
+  save(); render();
+}
+
+/* ========== 渲染 ========== */
+function render(){
+  $('streak').textContent=DB.streak.days; $('cleared').textContent=DB.cleared; $('wrongCount').textContent=DB.wrong.length;
+  $('levelList').innerHTML=DB.levels.length?DB.levels.map(function(l,i){
+    return '<div class="list-item"><div><b>'+esc(l.title)+'</b> <span class="small">'+l.lines.length+'句 · '+(l.cleared?'✅已通关':'⏳未通关')+(l.custom?' · 🎯自定义':'')+'</span></div>'+
+      '<div><button class="btn-main" style="padding:7px 12px" onclick="safeCall(function(){openLevel('+i+')})">闯关</button> '+
+      '<button class="btn-green" style="padding:7px 10px" onclick="safeCall(function(){openReaderFromLevel('+i+')})">🔊 朗读台</button> '+
+      '<button class="btn-red" style="padding:7px 10px" onclick="safeCall(function(){delLevel('+i+')})">删</button></div></div>';
+  }).join(''):'<div class="empty">还没有关卡，在上方粘贴内容加入 👆</div>';
+  $('wrongListAll').innerHTML=DB.wrong.length?DB.wrong.map(function(w,i){
+    return '<div class="list-item"><div><b>'+esc(w.content)+'</b> <span class="small">来自「'+esc(w.level)+'」· 错'+w.times+'次 · '+(w.next<=today()?'<span style="color:#e67e22">待复习</span>':'下次:'+w.next)+'</span></div>'+
+      '<div><button class="btn-green" style="padding:7px 10px" onclick="safeCall(function(){reviewOne('+i+')})">复习</button> '+
+      '<button class="btn-red" style="padding:7px 10px" onclick="safeCall(function(){delWrong('+i+')})">删</button></div></div>';
+  }).join(''):'<div class="empty">错词本是空的 🎈</div>';
+  var b=[];
+  if(DB.streak.days>=1) b.push('🌱 初来乍到');
+  if(DB.streak.days>=3) b.push('🔥 三天不断');
+  if(DB.streak.days>=7) b.push('💪 一周坚持');
+  if(DB.cleared>=1) b.push('🎖️ 首通关卡');
+  if(DB.cleared>=5) b.push('👑 闯关达人');
+  $('badges').innerHTML=b.length?b.map(function(x){return '<span class="badge">'+x+'</span>';}).join(''):'<div class="empty">完成关卡解锁徽章</div>';
+}
+
+/* ========== 闯关 ========== */
+var cur=0,curMode='blank',queue=[],qi=0,right=0,wrongArr=[],curBlanks=[];
+function openLevel(i){
+  cur=i; curMode='blank';
+  Array.prototype.forEach.call(document.querySelectorAll('.mode'),function(m){ m.classList.toggle('on',m.dataset.mode==='blank'); });
+  $('modeLevelName').textContent=DB.levels[i].title; syncModeTips(); go('modePage');
+}
+function syncModeTips(){ $('blankTip').classList.toggle('hidden',curMode!=='blank'); $('voiceTip').classList.toggle('hidden',curMode!=='voice'); }
+function pickMode(m){ curMode=m; Array.prototype.forEach.call(document.querySelectorAll('.mode'),function(x){ x.classList.toggle('on',x.dataset.mode===m); }); syncModeTips(); }
+function delLevel(i){ if(confirm('删除这个关卡？')){ stopRead(); DB.levels.splice(i,1); save(); render(); } }
+function beginPlay(){
+  var l=DB.levels[cur];
+  queue=l.lines.map(function(_,i){return i;}).sort(function(){return Math.random()-0.5;});
+  qi=0; right=0; wrongArr=[]; go('playPage'); showQ();
+}
+function showQ(){
+  stopMic(); stopRead();
+  if(qi>=queue.length){ finish(); return; }
+  var rawLine=DB.levels[cur].lines[queue[qi]], plain=rawLine.replace(/\|/g,'');
+  $('qNum').textContent='第 '+(qi+1)+' / '+queue.length+' 句 · '+({blank:'挖空',type:'打字默写',voice:'语音背诵'}[curMode]);
+  $('pBar').style.width=(qi/queue.length*100)+'%';
+  var isVoice=curMode==='voice';
+  $('submitBtn').classList.toggle('hidden',isVoice);
+  $('micBtn').classList.toggle('hidden',!isVoice);
+  $('skipBtn').classList.toggle('hidden',!isVoice);
+  $('answerInput').readOnly=isVoice;
+  if(curMode==='blank'){
+    var built=DB.levels[cur].custom?buildLine(rawLine):randomBlank(rawLine);
+    curBlanks=built.ans;
+    $('qText').innerHTML=renderBlanks(built.disp);
+    $('answerHelp').classList.remove('hidden');
+    $('answerHelp').innerHTML='⚡ 本句共 <b>'+built.ans.length+'</b> 处下划线，<b>用空格或逗号来区别下划线之间的内容</b>。';
+    $('answerInput').placeholder='请输入下划线处的答案'; $('answerInput').readOnly=false;
+  } else if(curMode==='type'){
+    curBlanks=[];
+    $('qText').innerHTML='请默写：'+plain.replace(/./g,'＿');
+    $('answerHelp').classList.add('hidden');
+    $('answerInput').placeholder='完整输入这句话…'; $('answerInput').readOnly=false;
+  } else {
+    curBlanks=[];
+    $('qText').innerHTML='🎤 请开口背诵这一句';
+    $('answerHelp').classList.remove('hidden');
+    $('answerHelp').innerHTML='识别结果会实时显示在下方，确认后点“下一句”。也可以点<b>📖 打开朗读台</b>先听一遍再背。';
+    $('answerInput').placeholder='语音识别结果会显示在这里…';
+  }
+  $('answerInput').value='';
+  $('submitBtn').textContent=qi===queue.length-1?'提交并看结果':'提交 / 下一句';
+  if(!isVoice) $('answerInput').focus();
+}
+function buildLine(raw){
+  var re=/\|([^|]+)\|/g,m,ans=[],disp='',last=0;
+  while((m=re.exec(raw))){ disp+=raw.slice(last,m.index); ans.push(m[1]); disp+='\u0000'; last=m.index+m[0].length; }
+  disp+=raw.slice(last); return {disp:disp,ans:ans};
+}
+function renderBlanks(disp){ return esc(disp).split('\u0000').join('<span class="blank">____</span>'); }
+function randomBlank(line){
+  var arr=[].concat(line),n=Math.max(1,Math.round(arr.length*0.3)),cnt=0,ans=[];
+  while(n>0&&cnt<arr.length){ var i=Math.floor(Math.random()*arr.length);
+    if(/[\u4e00-\u9fa5a-zA-Z]/.test(arr[i])){ ans.push(arr[i]); arr[i]='\u0000'; n--; } cnt++; }
+  return {disp:arr.join(''),ans:ans};
+}
+function submitAnswer(){
+  var rawLine=DB.levels[cur].lines[queue[qi]], plain=rawLine.replace(/\|/g,'');
+  var ans=$('answerInput').value.trim();
+  if(!ans){ alert('请输入答案'); return; }
+  var ok=false;
+  if(curMode==='blank'){
+    var parts=ans.split(/[\s,，、]+/).filter(function(x){return x;});
+    if(parts.length!==curBlanks.length){
+      ok=parts.length===1&&curBlanks.length===1&&norm(parts[0])===norm(curBlanks[0]);
+      if(!ok){ alert('本句有 '+curBlanks.length+' 处下划线，用空格或逗号来区别下划线之间的内容'); return; }
+    } else ok=parts.every(function(p,i){ return norm(p)===norm(curBlanks[i]||''); });
+  } else ok=similar(ans,plain)>=0.85;
+  if(ok) right++; else { wrongArr.push({q:plain,a:ans}); addWrong(plain,DB.levels[cur].title); }
+  nextQuestion();
+}
+function nextQuestion(){
+  stopMic();
+  var rawLine=DB.levels[cur].lines[queue[qi]], plain=rawLine.replace(/\|/g,'');
+  if(curMode==='voice'){ var v=($('answerInput').value||'').trim();
+    if(v){ if(similar(v,plain)>=0.6) right++; else { wrongArr.push({q:plain,a:v}); addWrong(plain,DB.levels[cur].title); } } }
+  qi++; showQ();
+}
+function addWrong(c,l){ var e=DB.wrong.find(function(w){return w.content===c;});
+  if(e){ e.times++; e.next=nextDate(1); } else DB.wrong.push({content:c,level:l,times:1,review:0,next:nextDate(1)}); save(); }
+function finish(){
+  stopMic(); stopRead();
+  var total=queue.length,rate=Math.round(right/total*100);
+  if(rate>=80&&!DB.levels[cur].cleared){ DB.levels[cur].cleared=true; DB.cleared++; save(); }
+  $('scoreNum').textContent=rate+'%';
+  $('scoreNum').className='big-score '+(rate>=80?'result-ok':(rate>=60?'':'result-no'));
+  $('scoreMsg').innerHTML=rate>=80?'<span class="result-ok">🎉 通关成功！</span>':(rate>=60?'<span style="color:#e67e22">💪 快通关了，再练一次！</span>':'<span class="result-no">📖 错词已存入错词本</span>');
+  $('wrongList').innerHTML=wrongArr.length?'<h3 style="font-size:14px;margin:10px 0">错句回顾</h3>'+wrongArr.map(function(w){
+    return '<div style="padding:8px;background:#fafcff;border-radius:8px;margin-bottom:6px"><div>原句：<b>'+esc(w.q)+'</b></div><div class="result-no">你写：'+esc(w.a||'（空）')+'</div></div>';
+  }).join(''):'<div class="empty">全对！🌟</div>';
+  go('resultPage'); render();
+}
+function quitPlay(){ if(confirm('退出本次闯关？')){ stopMic(); stopRead(); go('levelPage'); } }
+function reviewWrong(){ DB.levels.push({title:'错词复习',lines:wrongArr.map(function(w){return w.q;}),cleared:false,custom:false}); save(); openLevel(DB.levels.length-1); }
+function showWrongAll(){ go('homePage'); $('wrongPage').scrollIntoView({behavior:'smooth'}); }
+function reviewOne(i){
+  var w=DB.wrong[i], a=prompt('复习默写：\n'+w.content);
+  if(a===null) return;
+  if(similar(a,w.content)>=0.85){ w.review++; w.times=Math.max(0,w.times-1);
+    var g=w.review>=3?0:([1,2,4][w.review]||4); w.next=nextDate(g); save(); render(); alert('✅ 对了！'+(g?'下次复习：'+w.next:'已出师'));
+  } else { w.times++; w.review=0; w.next=nextDate(1); save(); render(); alert('❌ 还不对，已重新加入复习'); }
+}
+function delWrong(i){ DB.wrong.splice(i,1); save(); render(); }
+
+render();
+</script>
+</body>
+</html>
